@@ -3,6 +3,8 @@
 #include <Geode/binding/GameObject.hpp>
 #include <common.hpp>
 #include <span>
+#include <vector>
+#include <unordered_set>
 #include "SAOBuffer.hpp"
 
 /*
@@ -141,6 +143,8 @@ public:
     void restoreCheckpoint(CheckpointObject* checkpoint);
 
     void removeCheckpoint(CheckpointObject* checkpoint);
+
+    void pruneCheckpoints(const std::vector<CheckpointObject*>& alive);
 
     //// TRIGGER ACTIONS ////
 

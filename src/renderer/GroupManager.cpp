@@ -242,6 +242,14 @@ void GroupManager::removeCheckpoint(CheckpointObject* checkpoint) {
     storedCheckpointGroupStates.erase(checkpoint);
 }
 
+void GroupManager::pruneCheckpoints(const std::vector<CheckpointObject*>& alive) {
+    std::unordered_set<CheckpointObject*> aliveSet(alive.begin(), alive.end());
+    for (auto it = storedCheckpointGroupStates.begin(); it != storedCheckpointGroupStates.end();) {
+        if (aliveSet.contains(it->first)) ++it;
+        else it = storedCheckpointGroupStates.erase(it);
+    }
+}
+
 void GroupManager::moveGroup(GroupID groupId, float deltaX, float deltaY) {
     if (groupId > maxGroupId)
         return;

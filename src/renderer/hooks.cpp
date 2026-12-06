@@ -119,30 +119,34 @@ class $modify(MyPlayLayer, PlayLayer) {
             renderer->getGroupManager().restoreCheckpoint(object);
     }
 
+    // CheckpointObject can't be hooked on Android (Geode constructs a dummy one
+    // to find its vtable, which crashes), so stale checkpoint states are pruned here.
+    void removeCheckpoint(bool first) {
+        PlayLayer::removeCheckpoint(first);
+        pruneCheckpointStates();
+    }
+
+    void removeAllCheckpoints() {
+        PlayLayer::removeAllCheckpoints();
+        pruneCheckpointStates();
+    }
+
+    void pruneCheckpointStates() {
+        auto renderer = Renderer::get();
+        if (!renderer) return;
+        std::vector<CheckpointObject*> alive;
+        if (m_checkpointArray)
+            for (auto checkpoint : CCArrayExt<CheckpointObject*, false>(m_checkpointArray))
+                alive.push_back(checkpoint);
+        renderer->getGroupManager().pruneCheckpoints(alive);
+    }
+
     void checkForEnd() {
         auto renderer = Renderer::get();
         if (renderer && renderer->useOptimizations() && m_endPortal)
             m_endPortal->updateEndPos(false);
 
         PlayLayer::checkForEnd();
-    }
-};
-
-#include <Geode/modify/CheckpointObject.hpp>
-class $modify(MyCheckpointObject, CheckpointObject) {
-    struct Fields {
-        CheckpointObject* checkpoint;
-        ~Fields() {
-            auto renderer = Renderer::get();
-            if (renderer)
-                renderer->getGroupManager().removeCheckpoint(checkpoint);
-        }
-    };
-
-    bool init() {
-        if (!CheckpointObject::init()) return false;
-        m_fields.self()->checkpoint = this;
-        return true;
     }
 };
 
