@@ -44,7 +44,7 @@ bool isOpenGLAtLeastVersion(u32 major, u32 minor) {
     return VersionInfo(major, minor, 0) <= ver.unwrap();
 }
 
-#ifdef GEODE_WINDOWS
+#ifdef GEODE_IS_WINDOWS
 using ProcGlObjectLabel = void(*)(GLenum, GLuint, GLsizei, const char*);
 
 ProcGlObjectLabel glObjectLabelProc = nullptr;
@@ -53,7 +53,7 @@ ProcGlObjectLabel glObjectLabelProc = nullptr;
 // Object labels only exist to make debuggers like RenderDoc easier to read.
 // They are skipped on Android (it would need GL_KHR_debug).
 void glObjectLabel(GLenum id, GLuint name, GLsizei length, const char* label) {
-    #ifdef GEODE_WINDOWS
+    #ifdef GEODE_IS_WINDOWS
     if (!glObjectLabelProc)
         glObjectLabelProc = (ProcGlObjectLabel)wglGetProcAddress("glObjectLabel");
     if (glObjectLabelProc)

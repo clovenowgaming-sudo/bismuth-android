@@ -1,4 +1,4 @@
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
 #include "OverdrawView.hpp"
 #include "Renderer.hpp"
 

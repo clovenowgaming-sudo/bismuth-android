@@ -25,7 +25,7 @@ void Buffer::read(void* data, usize size, usize offset) {
 
     glBindBuffer(GL_ARRAY_BUFFER, id);
 
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
     // glGetBufferSubData does not exist in OpenGL ES, map the range instead
     if (bismuth_glMapBufferRange && bismuth_glUnmapBufferCore) {
         void* src = bismuth_glMapBufferRange(GL_ARRAY_BUFFER, offset, size, GL_MAP_READ_BIT);

@@ -17,7 +17,7 @@
 
 using namespace geode::prelude;
 
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
 
 // The profiler needs GPU timer queries (not in OpenGL ES) and a keyboard.
 // On Android it does nothing.

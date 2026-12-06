@@ -277,7 +277,7 @@ void ObjectBatch::draw(const LayerKey& layer) {
 
     // OpenGL ES 3.1 needs a (non-zero) VAO bound for indirect draws,
     // even though the vertex shader reads everything from storage buffers.
-    #ifdef GEODE_ANDROID
+    #ifdef GEODE_IS_ANDROID
     storeVAO();
     glBindVertexArray(getObjectDrawVAO());
     #endif
@@ -289,7 +289,7 @@ void ObjectBatch::draw(const LayerKey& layer) {
         sizeof(DrawCommand)
     );
 
-    #ifdef GEODE_ANDROID
+    #ifdef GEODE_IS_ANDROID
     restoreVAO();
     #endif
 }

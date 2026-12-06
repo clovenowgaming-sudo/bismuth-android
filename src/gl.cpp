@@ -25,7 +25,7 @@ void restoreVAO() {
     glBindVertexArray(storedVAO);
 }
 
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
 
 /////////////////////////////////////////////
 ////////////////// ANDROID //////////////////

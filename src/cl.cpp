@@ -2,7 +2,7 @@
 
 using namespace geode::prelude;
 
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
 
 // No OpenCL on Android: Bismuth uses the "GPU core count" setting if it is set,
 // otherwise the work group scheduler picks a default that suits phones.

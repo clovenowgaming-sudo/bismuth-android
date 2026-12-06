@@ -61,7 +61,7 @@ WorkGroupScheduler::WorkGroupScheduler() {
         else
             maxWorkGroupCount = (double)maxWorkGroupCount * WORK_GROUPS_PER_GPU_CORES;
 
-        #ifdef GEODE_ANDROID
+        #ifdef GEODE_IS_ANDROID
         // Every work group is one indirect draw. Without GL_EXT_multi_draw_indirect
         // that is one driver call each, so phones get far fewer (and larger) groups.
         // The "GPU core count" setting can still raise this, up to a sane limit.

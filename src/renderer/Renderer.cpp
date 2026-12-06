@@ -75,7 +75,7 @@ bool Renderer::init(PlayLayer* layer, CCArray* levelObjects) {
 
     // The debug tools (overdraw view, difference mode, profiler) are keyboard
     // driven and need desktop OpenGL, so they don't exist on Android.
-    #ifdef GEODE_ANDROID
+    #ifdef GEODE_IS_ANDROID
     debugToolsEnabled = false;
     #else
     debugToolsEnabled = Mod::get()->getSettingValue<bool>("debug_tools");
@@ -84,7 +84,7 @@ bool Renderer::init(PlayLayer* layer, CCArray* levelObjects) {
 
     log::info("OpenGL Version: {}", (const char*)glGetString(GL_VERSION));
 
-    #ifndef GEODE_ANDROID
+    #ifndef GEODE_IS_ANDROID
     i64 value = 0;
     glGetInteger64v(GL_MAX_SHADER_STORAGE_BLOCK_SIZE, &value);
     log::info("GL_MAX_SHADER_STORAGE_BLOCK_SIZE: {}", byteSizeToString(value));

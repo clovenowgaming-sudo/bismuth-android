@@ -1,4 +1,4 @@
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
 #include "Renderer.hpp"
 
 // Debug view for desktop only (needs framebuffer readback + keyboard hotkeys).

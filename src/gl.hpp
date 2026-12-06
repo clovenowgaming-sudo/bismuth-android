@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <string>
 
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
 
 /*
     ANDROID (OpenGL ES 3.1)

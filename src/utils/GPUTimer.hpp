@@ -3,7 +3,7 @@
 #include <common.hpp>
 #include <profiler.hpp>
 
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
 
 // OpenGL ES has no GL_TIME_ELAPSED queries, so the timer does nothing there.
 class GPUTimer {

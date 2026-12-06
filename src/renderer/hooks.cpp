@@ -452,7 +452,7 @@ public:
             return;
         }
 
-        #ifndef GEODE_ANDROID
+        #ifndef GEODE_IS_ANDROID
         if (getGPUCoreCount() == -1) {
             FLAlertLayer::create(
                 "No core count!",

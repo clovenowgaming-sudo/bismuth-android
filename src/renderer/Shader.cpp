@@ -21,7 +21,7 @@ using namespace geode;
     Android -> "#version 310 es", Windows -> "#version 430"
 */
 
-#ifdef GEODE_ANDROID
+#ifdef GEODE_IS_ANDROID
 static constexpr bool USE_GLES = true;
 #else
 static constexpr bool USE_GLES = false;
