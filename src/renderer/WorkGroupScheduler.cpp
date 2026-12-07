@@ -1,4 +1,5 @@
 #include "WorkGroupScheduler.hpp"
+#include <algorithm>
 #include "Renderer.hpp"
 #include "../cl.hpp"
 
@@ -51,13 +52,13 @@ WorkGroupScheduler::WorkGroupScheduler() {
 
         #ifdef GEODE_IS_ANDROID
         // Every work group is one indirect draw. Without GL_EXT_multi_draw_indirect
-        // that is one driver call each, so phones get far fewer (and larger) groups.
-        // The "GPU core count" setting can still raise this, up to a sane limit.
-        isize androidLimit = hasNativeMultiDrawIndirect() ? 2000 : 256;
+        // that is one driver call each, so the automatic default is small.
+        // "GPU core count" > 0 overrides it: groups = cores * WORK_GROUPS_PER_GPU_CORES.
         if (getGPUCoreCount() == -1)
-            maxWorkGroupCount = androidLimit;
+            maxWorkGroupCount = hasNativeMultiDrawIndirect() ? 2000 : 256;
         else
-            maxWorkGroupCount = std::min<isize>(maxWorkGroupCount, androidLimit * 4);
+            maxWorkGroupCount = std::clamp<isize>(maxWorkGroupCount, 16, 50000);
+        log::info("Bismuth max work group count: {} (native multi draw indirect: {})", maxWorkGroupCount, hasNativeMultiDrawIndirect());
         #endif
     }
 }

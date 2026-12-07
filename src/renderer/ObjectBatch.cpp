@@ -294,6 +294,8 @@ void ObjectBatch::draw(const LayerKey& layer) {
 
     #ifdef GEODE_IS_ANDROID
     restoreVAO();
+    #else
+    glMemoryBarrier(GL_ALL_BARRIER_BITS);
     #endif
 }
 

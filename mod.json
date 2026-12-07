@@ -4,16 +4,19 @@
 		"win": "2.2091",
 		"android": "2.2091"
 	},
-	"id": "iliashdz.bismuth",
-	"name": "Bismuth (experimental)",
-	"version": "v1.1.0-alpha",
-	"developer": "IliasHDZ",
-	"description": "Rendering optimization mod (Android: needs a GPU/driver with OpenGL ES 3.1+)",
+	"id": "vinzgd.bismuth-android",
+	"name": "Bismuth Android",
+	"version": "v1.1.1-alpha",
+	"developer": "VinzGD",
+	"description": "Unofficial Android64 port of Bismuth, the rendering optimization mod by IliasHDZ. Needs a GPU/driver with OpenGL ES 3.1+.",
 	"dependencies": {
 		"geode.node-ids": ">=v1.20.0"
 	},
 	"incompatibilities": {
-		"kevadroz.practicecheckpointpermanence": { "breaking": true, "version": "1.0.0" }
+		"kevadroz.practicecheckpointpermanence": {
+			"breaking": true,
+			"version": "1.0.0"
+		}
 	},
 	"tags": [
 		"performance",
@@ -51,7 +54,7 @@
 			"default": 0,
 			"max": 20000,
 			"min": 0,
-			"description": "Here, you can manually specify your GPU core count. If set at 0, Bismuth attempts to find the core count manually. If it can't find it, make sure you set this value correctly. You can also try different values to see how it affects performance.\n\nAndroid: there is no automatic detection, 0 uses a default that suits phones."
+			"description": "Android: sets how finely Bismuth splits the level into draw groups. 0 = automatic (2000 groups with GL_EXT_multi_draw_indirect, 256 without). Any other value = that many cores x 2.5 groups, e.g. 800 = 2000 groups, 2000 = 5000 groups. More groups = finer culling but more draw calls, so try values and watch the FPS. Takes effect when you enter a level.\n\nWindows: your GPU core count. 0 = detect automatically."
 		},
 		"debug_tools": {
 			"name": "Enable debug tools",
