@@ -1,5 +1,6 @@
 #extension GL_ARB_shading_language_include:require
 
+#define DRAW_SHADER
 #include "shared.h"
 
 //// VARIABLES TO BE TRANSFERED TO THE FRAGMENT SHADER ////
@@ -20,10 +21,13 @@ void main() {
     vec2 texCoord       = u_verticies[vertexIndex].texCoord;
     uint spriteIndex    = u_verticies[vertexIndex].spriteIndex;
 
-    vec2 vertexPos = RawSprite_position[spriteIndex] + RawSprite_localTransform[spriteIndex] * positionOffset;
+    RawSprite sprite = u_rawSprites[spriteIndex];
+    mat2 localTransform = mat2(sprite.localTransform.xy, sprite.localTransform.zw);
+
+    vec2 vertexPos = sprite.position + localTransform * positionOffset;
 
     gl_Position = u_mvp * vec4(vertexPos, 0.0, 1.0);
 
-    t_color    = unpackUnorm4x8(RawSprite_color[spriteIndex]);
+    t_color    = unpackUnorm4x8(sprite.color);
     t_texCoord = texCoord;
 }

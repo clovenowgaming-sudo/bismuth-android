@@ -15,14 +15,19 @@
 #define COLOR_CHANNEL_MG      1013u
 #define COLOR_CHANNEL_MG2     1014u
 
-STORAGE_BUFFER(COLOR_CHANNEL_BUFFER_BINDING) ColorChannelBuffer {
-    RGBA u_channelColors[COLOR_CHANNEL_COUNT];
+// Padded to a multiple of 4 so it can be a uvec4 array inside a uniform
+// buffer (the color channels are a uniform buffer to save a storage buffer).
+#define COLOR_CHANNEL_BUFFER_SIZE 1104
+
+UNIFORM_BUFFER(COLOR_CHANNEL_BUFFER_BINDING) ColorChannelBuffer {
+    CPP_ONLY(RGBA u_channelColors[COLOR_CHANNEL_BUFFER_SIZE];)
+    GLSL_ONLY(uvec4 u_channelColors[COLOR_CHANNEL_BUFFER_SIZE / 4];)
 };
 
 #ifdef GLSL
 
 vec4 getColorChannelColor(uint colorChannel) {
-    return unpackUnorm4x8(u_channelColors[colorChannel]);
+    return unpackUnorm4x8(u_channelColors[colorChannel >> 2u][colorChannel & 3u]);
 }
 
 #endif // GLSL

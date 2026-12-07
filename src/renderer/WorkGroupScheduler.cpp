@@ -6,27 +6,18 @@ void SortedObjectBatch::generateBuffers() {
     if (haveBuffersBeenCreated)
         return;
     
-    spriteRemapBuffer = Buffer::createStaticDraw(
-        "SpriteRemapBuffer",
-        inputSpriteIndicies.data(),
-        inputSpriteIndicies.size() * sizeof(u32)
+    preCulledSpritesBuffer = Buffer::createStaticDraw(
+        "PreCulledSpriteBuffer",
+        preCulledSprites.data(),
+        preCulledSprites.size() * sizeof(PreCulledSprite)
     );
 
-    if (!spriteRemapBuffer)
-        return;
-
-    workGroupBuffer = Buffer::createStaticDraw(
-        "WorkGroupBuffer",
-        workGroups.data(),
-        workGroups.size() * sizeof(WorkGroup)
-    );
-
-    if (!workGroupBuffer)
+    if (!preCulledSpritesBuffer)
         return;
 
     drawCommandBuffer = Buffer::createGPUExclusive(
         "DrawCommandBuffer",
-        workGroups.size() * sizeof(DrawCommand)
+        drawCommands.size() * sizeof(DrawCommand)
     );
 
     if (!drawCommandBuffer)
@@ -34,11 +25,10 @@ void SortedObjectBatch::generateBuffers() {
 
     drawCommandBuffer->write(drawCommands.data(), drawCommandBuffer->getSize());
 
-    preCulledSpritesBuffer->flushAllAndUnmap();
-
-    inputSpriteIndicies.clear();
-    workGroups.clear();
+    preCulledSprites.clear();
+    preCulledSprites.shrink_to_fit();
     drawCommands.clear();
+    drawCommands.shrink_to_fit();
 
     haveBuffersBeenCreated = true;
 }
@@ -47,10 +37,8 @@ void SortedObjectBatch::bindBuffers() {
     if (!haveBuffersBeenCreated)
         generateBuffers();
 
-    spriteRemapBuffer->bindAsStorageBuffer(SPRITE_REMAP_BUFFER_BINDING);
-    workGroupBuffer->bindAsStorageBuffer(WORK_GROUP_BUFFER_BINDING);
     drawCommandBuffer->bindAsStorageBuffer(DRAW_COMMAND_BUFFER_BINDING);
-    preCulledSpritesBuffer->bind();
+    preCulledSpritesBuffer->bindAsStorageBuffer(PRE_CULLED_SPRITE_BUFFER_BINDING);
 }
 
 WorkGroupScheduler::WorkGroupScheduler() {
@@ -140,7 +128,7 @@ void WorkGroupScheduler::addGenerationJob(const ColorChannelBlendStates& blendSt
     auto job = std::make_unique<GenerationJob>(*this);
 
     job->blendStates = blendStates;
-    job->preCulledSprites = PreCulledSprite::Buffer::create(spriteEntries.size(), GL_STATIC_DRAW);
+    job->preCulledSprites.resize(spriteEntries.size());
     job->maxWorkGroupCount = maxWorkGroupCount;
 
     job->thread = std::thread(&GenerationJob::generateSortedBatchForBlendStates, job.get());
@@ -226,12 +214,13 @@ void WorkGroupScheduler::GenerationJob::generateSortedBatchForBlendStates() {
         drawCommands[i].baseInstance  = 0;
         drawCommands[i].instanceCount = 1;
         drawCommands[i].first = workGroups[i].culledIndexBufferOutputIndex * 3;
+        drawCommands[i].inputSpriteStart = workGroups[i].inputSpriteStart;
+        drawCommands[i].inputSpriteEnd = workGroups[i].inputSpriteEnd;
+        drawCommands[i].culledIndexBufferOutputIndex = workGroups[i].culledIndexBufferOutputIndex;
     }
 
-    usize totalSize = inputSpriteIndicies.size() * sizeof(u32) +
-                      workGroups.size() * sizeof(WorkGroup) +
-                      drawCommands.size() * sizeof(DrawCommand) +
-                      preCulledSprites->getByteSize();
+    usize totalSize = drawCommands.size() * sizeof(DrawCommand) +
+                      preCulledSprites.size() * sizeof(PreCulledSprite);
 
     log::info("Generated SortedObjectBatch: workGroupCount={}, vramUsage={}", workGroups.size(), byteSizeToString(totalSize));
 
@@ -240,10 +229,8 @@ void WorkGroupScheduler::GenerationJob::generateSortedBatchForBlendStates() {
     sortedBatch->workGroupCount = (u32)workGroups.size();
     sortedBatch->workGroupRangePerLayerKey = std::move(workGroupRangePerLayerKey);
     sortedBatch->haveBuffersBeenCreated = false; // Buffers can only be created on the main thread!
-    sortedBatch->inputSpriteIndicies = std::move(inputSpriteIndicies);
-    sortedBatch->workGroups = std::move(workGroups);
     sortedBatch->drawCommands = std::move(drawCommands);
-    sortedBatch->preCulledSpritesBuffer = std::move(preCulledSprites);
+    sortedBatch->preCulledSprites = std::move(preCulledSprites);
 
     {
         std::scoped_lock lock(scheduler.mutex);
@@ -285,8 +272,10 @@ void WorkGroupScheduler::GenerationJob::generateWorkGroupsForLayer(
 
             // log::info("sprite {}", sprite->colorChannelId);
 
-            (*preCulledSprites)[currentSpriteIndex].groupCombinationIndex = sprite->groupCombinationIndex;
-            (*preCulledSprites)[currentSpriteIndex].startPosition = ccPointToGLM(sprite->object->m_startPosition);
+            auto& preCulled = preCulledSprites[currentSpriteIndex];
+            preCulled.groupCombinationIndex = sprite->groupCombinationIndex;
+            preCulled.startPosition = ccPointToGLM(sprite->object->m_startPosition);
+            preCulled.spriteIndex = sprite->inputSpriteIndex;
 
             currentSpriteIndex++;
             spritesToAdd--;
@@ -304,3 +293,7 @@ void WorkGroupScheduler::GenerationJob::generateWorkGroupsForLayer(
         });
     }
 }
+// These have to match the std430 layouts in the shaders
+static_assert(sizeof(DrawCommand) == 32);
+static_assert(sizeof(PreCulledSprite) == 16);
+static_assert(sizeof(RawSprite) == 32);

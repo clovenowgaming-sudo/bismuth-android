@@ -10,7 +10,3 @@ struct WorkGroup {
     // This tells the compute shader where to output the indicies in the culled index buffer
     uint culledIndexBufferOutputIndex;
 };
-
-STORAGE_BUFFER(WORK_GROUP_BUFFER_BINDING) WorkGroupBuffer {
-    WorkGroup u_workGroups[CPP_ONLY(0)];
-};

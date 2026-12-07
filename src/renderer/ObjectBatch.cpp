@@ -229,7 +229,7 @@ void ObjectBatch::finishWriting() {
     vertexBuffer      = Buffer::createStaticDraw("VertexBuffer", verticies.data(), vertexCount * sizeof(ObjectVertex));
     inputSpriteBuffer = Buffer::createStaticDraw("InputSpriteBuffer", inputSprites.data(), inputSprites.size() * sizeof(InputSprite));
 
-    rawSpriteBuffer   = RawSprite::Buffer::create(getSpriteCount(), GL_DYNAMIC_DRAW, false);
+    rawSpriteBuffer   = Buffer::createGPUExclusive("RawSpriteBuffer", getSpriteCount() * sizeof(RawSprite));
     culledIndexBuffer = Buffer::createGPUExclusive("CulledTriIndexBuffer", vertexCount / 3 * sizeof(u32));
 
     verticies.clear();
@@ -262,11 +262,14 @@ void ObjectBatch::draw(const LayerKey& layer) {
     auto shader = renderer.getDrawingShader();
     if (!shader->isInUse()) {
         shader->use();
-        rawSpriteBuffer->bind();
-        sortedBatch->drawCommandBuffer->bindAs(GL_DRAW_INDIRECT_BUFFER);
-        vertexBuffer->bindAsStorageBuffer(VERTEX_BUFFER_BINDING);
-        culledIndexBuffer->bindAsStorageBuffer(CULLED_TRI_INDEX_BUFFER);
     }
+
+    // The vertex buffer shares its binding point with a buffer of the culling shader,
+    // so everything gets bound again for every draw.
+    rawSpriteBuffer->bindAsStorageBuffer(RAW_SPRITE_BUFFER_BINDING);
+    sortedBatch->drawCommandBuffer->bindAs(GL_DRAW_INDIRECT_BUFFER);
+    vertexBuffer->bindAsStorageBuffer(VERTEX_BUFFER_BINDING);
+    culledIndexBuffer->bindAsStorageBuffer(CULLED_TRI_INDEX_BUFFER);
 
     ccGLBindTexture2D(spriteSheet->getName());
 
@@ -331,5 +334,6 @@ void ObjectBatch::predraw() {
 
 void ObjectBatch::prepareCullingComputeShader() {
     inputSpriteBuffer->bindAsStorageBuffer(INPUT_SPRITE_BUFFER_BINDING);
-    rawSpriteBuffer->bind();
+    rawSpriteBuffer->bindAsStorageBuffer(RAW_SPRITE_BUFFER_BINDING);
+    culledIndexBuffer->bindAsStorageBuffer(CULLED_TRI_INDEX_BUFFER);
 }

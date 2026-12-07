@@ -116,60 +116,74 @@ mat2 scaleMatrix(vec2 scale) {
 //// UNIFORM BUFFERS AND SHADER STORAGE BUFFERS ////
 ////////////////////////////////////////////////////
 
+/*
+    Buffer bindings.
+
+    Some phone GPUs only allow 8 shader storage buffers in a compute shader,
+    so the culling shader uses exactly 8 (the color channels are a uniform buffer):
+      0 group states, 1 object infos, 2 input sprites, 3 work groups + draw commands,
+      4 pre culled sprites (+ sprite remap), 5 raw sprites, 6 pulse entries, 7 culled indicies
+    The vertex buffer (only used by the drawing shader) shares binding 0 and gets
+    re-bound before every draw.
+*/
+
+// Uniform buffers
 #define COLOR_CHANNEL_BUFFER_BINDING 0
-#define GROUP_STATE_BUFFER_BINDING   1
-#define OBJECT_INFO_BUFFER_BINDING   2
-#define GAME_STATE_BUFFER_BINDING    3
-#define INPUT_SPRITE_BUFFER_BINDING  4
-#define WORK_GROUP_BUFFER_BINDING    5
-#define DRAW_COMMAND_BUFFER_BINDING  6
-#define SPRITE_REMAP_BUFFER_BINDING  7
-#define VERTEX_BUFFER_BINDING        8
-#define CULLED_TRI_INDEX_BUFFER      9
+#define GAME_STATE_BUFFER_BINDING    1
 
-#define PRE_CULLED_SPRITE(B, M) \
-    M(B, 10, vec2, startPosition) \
-    M(B, 11, uint, groupCombinationIndex)
-
-#define RAW_SPRITE(B, M) \
-    M(B, 12, uint, color) \
-    M(B, 13, vec2, position) \
-    M(B, 14, mat2, localTransform)
-    
-#define PULSE_ENTRY_BUFFER_BINDING 15
-
-#ifdef GLSL
+// Shader storage buffers
+#define GROUP_STATE_BUFFER_BINDING       0
+#define OBJECT_INFO_BUFFER_BINDING       1
+#define INPUT_SPRITE_BUFFER_BINDING      2
+#define WORK_GROUP_BUFFER_BINDING        3
+#define DRAW_COMMAND_BUFFER_BINDING      3
+#define PRE_CULLED_SPRITE_BUFFER_BINDING 4
+#define RAW_SPRITE_BUFFER_BINDING        5
+#define PULSE_ENTRY_BUFFER_BINDING       6
+#define CULLED_TRI_INDEX_BUFFER          7
+#define VERTEX_BUFFER_BINDING            0
 
 /*
-    Struct-of-arrays buffers, written out by hand for the shaders.
-
-    The C++ side generates these from the RAW_SPRITE / PRE_CULLED_SPRITE macros
-    above (see SAOBuffer.hpp). GLSL ES has no token pasting (##) so the macro
-    trick can't be used inside the shader. Keep these in sync with the macros!
+    One entry per sprite in drawing order, written by the cpu.
+    This also replaces the old sprite remap buffer.
 */
-layout (std430, binding = 10) buffer Buffer_PreCulledSprite_startPosition {
-    vec2 PreCulledSprite_startPosition[];
-};
-layout (std430, binding = 11) buffer Buffer_PreCulledSprite_groupCombinationIndex {
-    uint PreCulledSprite_groupCombinationIndex[];
-};
-
-layout (std430, binding = 12) buffer Buffer_RawSprite_color {
-    uint RawSprite_color[];
-};
-layout (std430, binding = 13) buffer Buffer_RawSprite_position {
-    vec2 RawSprite_position[];
-};
-layout (std430, binding = 14) buffer Buffer_RawSprite_localTransform {
-    mat2 RawSprite_localTransform[];
+struct PreCulledSprite {
+    vec2 startPosition;
+    uint groupCombinationIndex;
+    // Index into the input sprite buffer
+    uint spriteIndex;
 };
 
-#else
+/*
+    One entry per sprite, written by the culling compute shader and read
+    by the vertex shader.
+*/
+struct RawSprite {
+    vec2 position;
+    uint color;
+    uint _padding;
+    // mat2 stored as a vec4 (xy = first column, zw = second column)
+    vec4 localTransform;
+};
 
-SAO_BUFFER(RAW_SPRITE, RawSprite)
-SAO_BUFFER(PRE_CULLED_SPRITE, PreCulledSprite)
+/*
+    This is the structure of the draw command to be executed by
+    glMultiDrawArraysIndirect. The first 4 members are the actual command,
+    the rest is the work group info read by the culling compute shader
+    (this saves one storage buffer).
+*/
+struct DrawCommand {
+    uint count;
+    uint instanceCount;
+    uint first;
+    uint baseInstance;
 
-#endif
+    uint inputSpriteStart;
+    uint inputSpriteEnd;
+    // This tells the compute shader where to output the indicies in the culled index buffer
+    uint culledIndexBufferOutputIndex;
+    uint _padding;
+};
 
 struct ObjectVertex {
     vec2 positionOffset;
@@ -178,28 +192,32 @@ struct ObjectVertex {
 };
 
 STORAGE_BUFFER(CULLED_TRI_INDEX_BUFFER) CulledTriIndexBuffer {
-    uint u_culledTriIndicies[];
+    uint u_culledTriIndicies[CPP_ONLY(0)];
 };
 
+#ifndef DRAW_SHADER
+STORAGE_BUFFER(PRE_CULLED_SPRITE_BUFFER_BINDING) PreCulledSpriteBuffer {
+    PreCulledSprite u_preCulledSprites[CPP_ONLY(0)];
+};
+#endif
+
+STORAGE_BUFFER(RAW_SPRITE_BUFFER_BINDING) RawSpriteBuffer {
+    RawSprite u_rawSprites[CPP_ONLY(0)];
+};
+
+#include "gameStateBuffer.h"
+#include "rawSpriteBuffer.h"
+
+// The drawing shader only needs the game state (and the buffers above), all the
+// other buffers are for the culling shader. Leaving them out keeps the binding
+// points of the drawing shader free (the vertex buffer shares binding 0).
+#ifndef DRAW_SHADER
 #include "colorChannelBuffer.h"
 #include "groupStateBuffer.h"
 #include "objectInfoBuffer.h"
-#include "gameStateBuffer.h"
-#include "rawSpriteBuffer.h"
 #include "inputSpriteBuffer.h"
-#include "workGroupBuffer.h"
 #include "pulseEntryBuffer.h"
-
-/*
-    This is the structure of the draw command to
-    be executed by glMultiDrawArraysIndirect
-*/
-struct DrawCommand {
-    uint count;
-    uint instanceCount;
-    uint first;
-    uint baseInstance;
-};
+#endif
 
 #ifndef GLSL
 // Remove the changed alignments

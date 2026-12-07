@@ -95,7 +95,7 @@ private:
     UPtr<Buffer> inputSpriteBuffer = nullptr;
 
     // GPU buffers
-    UPtr<RawSprite::Buffer> rawSpriteBuffer = nullptr;
+    UPtr<Buffer> rawSpriteBuffer = nullptr;
     UPtr<Buffer> culledIndexBuffer = nullptr;
 
     GPUTimer cullingComputeShaderTimer { "Culling compute shader time" };

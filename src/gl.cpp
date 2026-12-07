@@ -35,9 +35,9 @@ void restoreVAO() {
 
 // What the culling compute shader and the drawing vertex shader need
 // (counted from resources/shaders/*, see the SSBO bindings in shared.h)
-static constexpr GLint REQUIRED_COMPUTE_STORAGE_BLOCKS = 14;
-static constexpr GLint REQUIRED_VERTEX_STORAGE_BLOCKS  = 5;
-static constexpr GLint REQUIRED_STORAGE_BUFFER_BINDINGS = 16; // bindings 0 - 15
+static constexpr GLint REQUIRED_COMPUTE_STORAGE_BLOCKS = 8;
+static constexpr GLint REQUIRED_VERTEX_STORAGE_BLOCKS  = 3;
+static constexpr GLint REQUIRED_STORAGE_BUFFER_BINDINGS = 8; // bindings 0 - 7
 
 static void* getProc(const char* name) {
     return (void*)eglGetProcAddress(name);

@@ -22,14 +22,12 @@ struct SortedObjectBatch {
 
     //// BUFFERS ////
     bool haveBuffersBeenCreated = false;
-    UPtr<Buffer> spriteRemapBuffer;
-    UPtr<Buffer> workGroupBuffer;
+    // Work group info and draw commands share one buffer (see DrawCommand in shared.h)
     UPtr<Buffer> drawCommandBuffer;
-    UPtr<PreCulledSprite::Buffer> preCulledSpritesBuffer;
+    UPtr<Buffer> preCulledSpritesBuffer;
 
     //// BUFFER DATAS ////
-    std::vector<u32> inputSpriteIndicies;
-    std::vector<WorkGroup> workGroups;
+    std::vector<PreCulledSprite> preCulledSprites;
     std::vector<DrawCommand> drawCommands;
 
     void generateBuffers();
@@ -104,7 +102,7 @@ private:
         WorkGroupScheduler& scheduler;
         
         ColorChannelBlendStates blendStates;
-        UPtr<PreCulledSprite::Buffer> preCulledSprites;
+        std::vector<PreCulledSprite> preCulledSprites;
 
         isize maxWorkGroupCount = -1;
 
