@@ -207,6 +207,7 @@ STORAGE_BUFFER(RAW_SPRITE_BUFFER_BINDING) RawSpriteBuffer {
 
 #include "gameStateBuffer.h"
 #include "rawSpriteBuffer.h"
+#include "workGroupBuffer.h"
 
 // The drawing shader only needs the game state (and the buffers above), all the
 // other buffers are for the culling shader. Leaving them out keeps the binding
