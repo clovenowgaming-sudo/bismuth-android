@@ -1,4 +1,5 @@
 #include "Renderer.hpp"
+#include <Geode/binding/EnterEffectObject.hpp>
 #include "Geode/cocos/CCDirector.h"
 #include "Geode/cocos/kazmath/include/kazmath/mat4.h"
 #include "Geode/cocos/platform/CCGL.h"
@@ -21,6 +22,9 @@
 using namespace geode::prelude;
 
 static Renderer* currentRenderer;
+
+// Set when init() failed on purpose and already told the player why
+static bool initFailureAlreadyReported = false;
 
 PackedHSV packHSV(const ccHSVValue& hsv) {
     PackedHSV ret;
@@ -72,6 +76,30 @@ bool Renderer::init(PlayLayer* layer, CCArray* levelObjects) {
 
     if (!Mod::get()->getSettingValue<bool>("enabled"))
         return false;
+
+    /*
+        Enter effects and area effect triggers (Area Move, Area Fade, ...) change
+        the position, scale and opacity of every object on the cpu while the vanilla
+        game draws them. Bismuth draws the objects itself and doesn't know about those
+        values yet, so these levels would look wrong. Run them with vanilla for now.
+    */
+    if (Mod::get()->getSettingValue<bool>("vanilla_for_unsupported_triggers")) {
+        for (auto object : CCArrayExt<GameObject*, false>(levelObjects)) {
+            if (!object || !typeinfo_cast<EnterEffectObject*>(object))
+                continue;
+
+            log::warn("Level has an enter/area effect trigger (object id {}), running with vanilla rendering", object->m_objectID);
+
+            Notification::create(
+                "Bismuth is off for this level: it uses enter/area effect triggers (not supported yet)",
+                NotificationIcon::Warning,
+                5.0f
+            )->show();
+
+            initFailureAlreadyReported = true;
+            return false;
+        }
+    }
 
     // The debug tools (overdraw view, difference mode, profiler) are keyboard
     // driven and need desktop OpenGL, so they don't exist on Android.
@@ -670,7 +698,10 @@ Ref<Renderer> Renderer::create(PlayLayer* layer, CCArray* objects) {
         return ren;
     }
 
-    if (Mod::get()->getSettingValue<bool>("enabled")) {
+    bool alreadyReported = initFailureAlreadyReported;
+    initFailureAlreadyReported = false;
+
+    if (Mod::get()->getSettingValue<bool>("enabled") && !alreadyReported) {
         auto notif = Notification::create(
             "Failed to initialize Bismuth. Proceeding with Vanilla.",
             NotificationIcon::Error,

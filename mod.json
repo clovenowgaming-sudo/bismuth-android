@@ -39,6 +39,12 @@
 			"type": "bool",
 			"default": true
 		},
+		"vanilla_for_unsupported_triggers": {
+			"name": "Use vanilla for unsupported triggers",
+			"type": "bool",
+			"default": true,
+			"description": "Levels with enter effect or area effect triggers (Area Move, Area Fade, ...) are not supported by Bismuth yet and would look wrong. When this is on, Bismuth switches itself off for those levels and the game renders as normal. Turn it off to force Bismuth anyway."
+		},
 		"gpu_core_count": {
 			"name": "GPU core count",
 			"type": "int",
