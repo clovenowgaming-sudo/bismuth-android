@@ -9,6 +9,10 @@ You can try the latest builds from the discord server: https://discord.gg/MDbQt3
 
 <img src="logo.png" alt="Bismuth logo" width="100"/>
 
+## Read this
+I port this mod to Android64 and i using ai (for a bit) 
+but you can still download my mod
+
 ## License
 
 Bismuth - Optimization mod for Geometry Dash
