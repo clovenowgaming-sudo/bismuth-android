@@ -56,6 +56,26 @@
 			"min": 0,
 			"description": "Android: sets how finely Bismuth splits the level into draw groups. 0 = automatic (2000 groups with GL_EXT_multi_draw_indirect, 256 without). Any other value = that many cores x 2.5 groups, e.g. 800 = 2000 groups, 2000 = 5000 groups. More groups = finer culling but more draw calls, so try values and watch the FPS. Takes effect when you enter a level.\n\nWindows: your GPU core count. 0 = detect automatically."
 		},
+		"motion_blur": {
+			"name": "Motion blur",
+			"type": "bool",
+			"default": false,
+			"description": "(Android only)\n\nBlends every frame with the previous one for a smooth trail. Costs one fullscreen draw and copy per frame, so on weak GPUs it lowers FPS a little."
+		},
+		"motion_blur_strength": {
+			"name": "Motion blur strength",
+			"type": "float",
+			"default": 0.5,
+			"min": 0.0,
+			"max": 0.95,
+			"description": "How much of the previous frame stays visible. 0.3 = subtle, 0.5 = medium, 0.8 = very strong trails."
+		},
+		"motion_blur_gameplay_only": {
+			"name": "Motion blur only in levels",
+			"type": "bool",
+			"default": true,
+			"description": "Only blur while playing a level, not in menus."
+		},
 		"debug_tools": {
 			"name": "Enable debug tools",
 			"type": "bool",

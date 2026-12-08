@@ -412,16 +412,13 @@ class $modify(RendererGJBaseGameLayer, GJBaseGameLayer) {
     }
 };
 
+void applyMotionBlur(); // MotionBlur.cpp
+
 #include <Geode/modify/CCDisplayLinkDirector.hpp>
 class $modify(RendererCCDisplayLinkDirector, CCDisplayLinkDirector) {
     void mainLoop() {
-        auto ren = Renderer::get();
-        if (!ren) {
-            CCDisplayLinkDirector::mainLoop();
-            return;
-        }
-
         CCDisplayLinkDirector::mainLoop();
+        applyMotionBlur(); // does nothing unless the motion blur setting is on
     }
 };
 
